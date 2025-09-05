@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pixell/agent-ui – Example</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18",
+          "react-dom/client": "https://esm.sh/react-dom@18/client",
+          "@pixell/agent-ui": "../packages/agent-ui/dist/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="ui-root"></div>
+    <script type="module">
+      import { renderUISpec } from '@pixell/agent-ui'
+
+      const container = document.getElementById('ui-root')
+
+      const spec = {
+        manifest: { id: 'example.app.v1', name: 'Example', version: '1.0.0', capabilities: ['page','list','table','button'] },
+        data: { items: [{ title: 'Hello' }, { title: 'World' }], form: { name: 'Jane' }, ui: { show: false } },
+        actions: { open: { kind: 'open_url', url: 'https://example.com' } },
+        view: {
+          type: 'page',
+          title: 'Items',
+          children: [
+            { type: 'container', props: { children: [
+              { type: 'text', props: { text: 'Name:' } },
+              { type: 'textInput', props: { value: '@form.name', path: 'form.name', onChange: {} } },
+            ]}},
+            { type: 'button', props: { text: 'Open Modal', onPress: { action: 'toggle' } } },
+            { type: 'modal', props: { open: '@ui.show', path: 'ui.show', onOpenChange: {}, title: 'Hi', children: [ { type: 'text', props: { text: 'Body' } } ] } },
+            { type: 'tabs', props: { items: [
+              { value: 'a', label: 'A', content: { type: 'text', props: { text: 'Panel A' } } },
+              { value: 'b', label: 'B', content: { type: 'text', props: { text: 'Panel B' } } },
+            ] } },
+            { type: 'list', props: { data: '@items', item: { type: 'text', props: { text: '{{ title }}' } } } },
+            { type: 'button', props: { text: 'Open link', onPress: { action: 'open' } } }
+          ]
+        }
+      }
+
+      spec.actions.toggle = { kind: 'state.set', path: 'ui.show', value: true }
+
+      const options = {
+        onOpenUrl: (url) => window.open(url, '_blank'),
+        capabilitySet: { components: ['page','list','table','button','container','textInput','modal','tabs'], features: ['http.extended'] }
+      }
+
+      if (container) renderUISpec(container, spec, options)
+    </script>
+  </body>
+</html> 
